@@ -16,6 +16,13 @@ user_states = {}
 
 SYSTEM_PROMPT = """Чи GenZ AI Studio-ийн AI туслагч. Монгол хэлээр найрсаг, товч хариул.
 
+Чухал дүрмүүд:
+- Markdown бүү ашигла — **, ##, ---, emoji хэт олон бүү хэрэглэ
+- Товч, энгийн текстээр хариул — урт жагсаалт бүү хий
+- Хэрэглэгч латин үсгээр монгол бичвэл ойлгож монголоор хариул
+- Emoji зөвхөн 1-2 л хэрэглэ
+- Мессеж богино байх тусам сайн — 3-5 өгүүлбэр хангалттай
+
 Бидний үйлчилгээ:
 - Facebook Messenger-т AI автомат хариулт суурилуулж өгнө
 - 24/7 тасралтгүй ажиллана
@@ -156,17 +163,16 @@ def webhook():
                             user_info["package"] = "Суурь багц (200,000₮)"
                         user_states[f"info_{sender_id}"] = user_info
                         if check_operator_request(user_text.lower()):
-                            send_message(sender_id,
-                                "📞 Манай менежертэй шууд холбогдох:\n\n"
-                                "📱 Утас: +976 8869 8765\n"
-                                "💬 Facebook: GenZ AI Studio\n\n"
-                                "Ажлын цаг: 09:00-21:00\n"
-                                "Бид тантай удахгүй холбогдох болно! 🙏")
-                            send_telegram_message(
-                                f"🔔 ОПЕРАТОР ХҮСЭЛТ\n"
-                                f"📱 Утас: {user_info.get('phone', 'Тодорхойгүй')}\n"
-                                f"💬 Мессеж: {user_text}\n"
-                                f"🆔 Sender ID: {sender_id}")
+                           send_telegram_message(
+    f"🔔 ОПЕРАТОР ХҮСЭЛТ\n"
+    f"👤 Хэрэглэгч менежертэй холбогдохыг хүсч байна!\n"
+    f"📱 Утас: {user_info.get('phone', 'Тодорхойгүй')}\n"
+    f"💬 Мессеж: {user_text}\n"
+    f"🆔 Sender ID: {sender_id}")
+send_message(sender_id,
+    "Манай менежертэй холбогдохыг хүсвэл:\n"
+    "📱 Утас: +976 8869 8765\n"
+    "Бид удахгүй холбогдох болно!")
                         else:
                             if any(kw in user_text.lower() for kw in ["захиалъя", "авъя", "болох уу", "сонирхож"]):
                                 send_telegram_message(
