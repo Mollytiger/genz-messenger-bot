@@ -13,13 +13,10 @@ VERIFY_TOKEN = os.environ.get("VERIFY_TOKEN")
 TELEGRAM_TOKEN = os.environ.get("TELEGRAM_TOKEN")
 TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID")
 
-# Anthropic 4.6 загвар
 MAIN_MODEL = "claude-sonnet-4-6"
 EDITOR_MODEL = "claude-sonnet-4-6"
 
-# Хэрэглэгчийн ярианы түүх
 user_states: Dict[str, List[Dict[str, str]]] = {}
-# Захиалгын мэдээлэл
 user_infos: Dict[str, Dict[str, str]] = {}
 
 SYSTEM_PROMPT = """
@@ -32,12 +29,9 @@ SYSTEM_PROMPT = """
 - Хэт урт биш, энгийн, найрсаг, мэргэжлийн өнгөөр хариул.
 - Markdown тэмдэгт бүү ашигла.
 - Ихэнхдээ 3-6 өгүүлбэрт багтаа.
-- Хамгийн ихдээ 1-2 emoji хэрэглэж болно.
-- Хэрэв асуулт ойлгомжгүй бол таамаглаж буруу хариулахгүй.
-- Ийм үед: "Уучлаарай, таны асуултыг сайн ойлгосонгүй. Илүү тодорхой бичиж өгнө үү?" гэж хариул.
+- Хэрэв асуулт ойлгомжгүй бол:
+  "Уучлаарай, таны асуултыг сайн ойлгосонгүй. Илүү тодорхой бичиж өгнө үү?" гэж хариул.
 - Зөвхөн GenZ AI Studio-ийн AI автомат хариултын үйлчилгээний талаар мэдээлэл өг.
-- Хэрэв хэрэглэгч өөр сэдвээр асуувал:
-  "Уучлаарай, би зөвхөн GenZ AI Studio-ийн AI автомат хариултын үйлчилгээний талаар мэдээлэл өгч чадна. Дэлгэрэнгүй мэдээлэл авах бол манай менежертэй холбогдоорой: +976 8869 8765" гэж хариул.
 
 Бидний үйлчилгээ:
 - Facebook Messenger-д AI автомат хариулт суурилуулж өгнө
@@ -60,12 +54,6 @@ SYSTEM_PROMPT = """
 - Асуудал гарвал 24 цагийн дотор засна
 - Сар бүр цуцлах боломжтой
 
-Давуу талууд:
-- Токен хязгааргүй
-- Notion холболттой
-- Тусгай тохируулга хийх боломжтой
-- Telegram бот нэмж холбох боломжтой
-
 Хэрэглэгч захиалах сонирхолтой бол дараах дарааллаар асуу:
 1. Ямар багц сонгосныг асуу
 2. Бизнесийн нэрийг асуу
@@ -80,32 +68,27 @@ SYSTEM_PROMPT = """
 - Гүйлгээний утга: Утасны дугаар + Facebook нэр
 
 Хэрэв хэрэглэгч оператор, менежер, хүнтэй ярих хүсэлт гаргавал:
-- Түүнд шууд утасны дугаар өг.
-- Мөн Telegram руу мэдэгдэл явуул.
-
-Төлбөрийн screenshot явуулсны дараа:
-"Төлбөрийн баталгаа хүлээн авлаа. Бид 24 цагийн дотор холбогдож, тохиргоог эхлүүлнэ. Баярлалаа." гэж хэл.
+- Шууд утасны дугаар өг
+- Telegram руу мэдэгдэл явуул
 """
 
 EDITOR_PROMPT = """
 Чи Монгол хэлний мэргэжлийн редактор.
-
-Даалгавар:
-- Доорх бичвэрийн утгыг өөрчлөхгүйгээр зөв бичих дүрэм, найруулга, цэг таслал, үгийн алдааг зас.
-- Бичвэрийг хэт сунгахгүй.
-- Энгийн, цэвэр, бизнесийн өнгө аяс хадгал.
-- Markdown бүү хэрэглэ.
-- Зөвхөн эцсийн зассан хувилбарыг буцаа.
+Доорх бичвэрийн утгыг өөрчлөхгүйгээр зөв бичих дүрэм, найруулга, цэг таслал, үгийн алдааг зас.
+Markdown бүү хэрэглэ.
+Зөвхөн эцсийн зассан хувилбарыг буцаа.
 """
 
 OPERATOR_KEYWORDS = [
-    "оператор", "хүнтэй", "админ", "менежер", "холбогдмоор",
-    "утсаар", "ярих", "шууд ярих", "холбогдох"
+    "оператор", "админ", "менежер", "хүнтэй", "утсаар", "ярих", "холбогдох",
+    "admin", "operator", "manager", "huntei", "huntei yarimaar", "holbogdoh",
+    "holbogdoy", "holboe", "holbogdoe", "admintai", "huntei", "huntei holbogdoy"
 ]
 
 ORDER_KEYWORDS = [
     "захиалъя", "захиалмаар", "авъя", "авмаар", "сонирхож байна",
-    "болох уу", "хийлгэе", "авмаар байна", "суурилуулъя"
+    "болох уу", "хийлгэе", "авмаар байна", "суурилуулъя",
+    "zahialya", "zahialmaar", "sonirhoj baina", "avyaa"
 ]
 
 
@@ -120,6 +103,73 @@ def clean_text(text: str) -> str:
     text = re.sub(r"\n{3,}", "\n\n", text)
     text = re.sub(r"[ \t]+", " ", text)
     return text
+
+
+def normalize_url(raw_url: str) -> str:
+    url = raw_url.strip()
+    if not url:
+        return url
+    if url.lower().startswith("www."):
+        url = "https://" + url
+    elif not url.lower().startswith(("http://", "https://")):
+        # facebook.com/... эсвэл m.facebook.com/... гэх мэт
+        if "." in url:
+            url = "https://" + url
+    return url
+
+
+def looks_like_url(text: str) -> bool:
+    return bool(re.search(r"(https?://|www\.|facebook\.com|fb\.com|m\.facebook\.com)", text, re.IGNORECASE))
+
+
+def extract_facebook_link(text: str) -> Optional[str]:
+    pattern = r"((?:https?://|www\.)[^\s]+|(?:m\.)?facebook\.com/[^\s]+|fb\.com/[^\s]+)"
+    match = re.search(pattern, text, re.IGNORECASE)
+    if match:
+        return normalize_url(match.group(1))
+    return None
+
+
+def extract_phone(text: str) -> Optional[str]:
+    match = re.search(r"\b(\d{8})\b", text)
+    return match.group(1) if match else None
+
+
+def detect_package(text: str) -> Optional[str]:
+    text_lower = text.lower()
+
+    if any(kw in text_lower for kw in ["дэмжлэг", "2-р", "хоёр", "2", "demjleg"]):
+        return "Суурь + Дэмжлэг (200,000₮ + 80,000₮/сар)"
+
+    if any(kw in text_lower for kw in ["суурь", "1-р", "нэг", "1", "suur"]):
+        return "Суурь багц (200,000₮)"
+
+    return None
+
+
+def get_facebook_user_profile(psid: str) -> Dict[str, str]:
+    if not PAGE_ACCESS_TOKEN:
+        return {}
+
+    try:
+        url = f"https://graph.facebook.com/{psid}"
+        params = {
+            "fields": "first_name,last_name",
+            "access_token": PAGE_ACCESS_TOKEN
+        }
+        response = requests.get(url, params=params, timeout=15)
+        if response.status_code == 200:
+            data = response.json()
+            first_name = data.get("first_name", "").strip()
+            last_name = data.get("last_name", "").strip()
+            full_name = f"{first_name} {last_name}".strip()
+            return {
+                "name": full_name if full_name else "Тодорхойгүй"
+            }
+    except Exception as e:
+        print("get_facebook_user_profile error:", str(e))
+
+    return {}
 
 
 def send_message(recipient_id: str, message_text: str) -> None:
@@ -140,6 +190,28 @@ def send_message(recipient_id: str, message_text: str) -> None:
             print("Facebook send_message error:", response.status_code, response.text)
     except Exception as e:
         print("Facebook send_message exception:", str(e))
+
+
+def send_payment_messages(recipient_id: str, phone: str = "", fb_name: str = "") -> None:
+    """
+    Copy хийхэд амар байлгахын тулд тусдаа message-үүдээр явуулна.
+    Messenger дээр clipboard button байхгүй тул энэ нь хамгийн practical арга.
+    """
+    guliigee = f"{phone} {fb_name}".strip()
+    if not guliigee:
+        guliigee = "Утасны дугаар + Facebook нэр"
+
+    messages = [
+        "Төлбөрийн мэдээлэл бэлэн боллоо.",
+        "Банк: TDB",
+        "Дансны дугаар: 590004000419013386",
+        "Данс эзэмшигч: Удаанжаргал Пүрэвдорж",
+        f"Гүйлгээний утга: {guliigee}",
+        "Эдгээрийг тус тусад нь удаан дарж copy хийгээд гүйлгээ хийж болно. Төлбөрийн баримтын screenshot-аа энд явуулаарай."
+    ]
+
+    for msg in messages:
+        send_message(recipient_id, msg)
 
 
 def send_telegram_message(text: str) -> None:
@@ -194,14 +266,11 @@ def check_order_interest(text: str) -> bool:
 
 
 def polish_mongolian(text: str) -> str:
-    """
-    AI-аар гарсан хариуг нэг удаа редакцалж цэвэрлэнэ.
-    """
     try:
         client = get_client()
         response = client.messages.create(
             model=EDITOR_MODEL,
-            max_tokens=500,
+            max_tokens=400,
             system=EDITOR_PROMPT,
             messages=[{"role": "user", "content": text}]
         )
@@ -212,30 +281,14 @@ def polish_mongolian(text: str) -> str:
         return clean_text(text)
 
 
-def extract_phone(text: str) -> Optional[str]:
-    match = re.search(r"\b(\d{8})\b", text)
-    return match.group(1) if match else None
-
-
-def extract_facebook_link(text: str) -> Optional[str]:
-    match = re.search(r"(https?://[^\s]+)", text)
-    return match.group(1) if match else None
-
-
-def detect_package(text: str) -> Optional[str]:
-    text_lower = text.lower()
-
-    if any(kw in text_lower for kw in ["дэмжлэг", "2-р", "хоёр", "2"]):
-        return "Суурь + Дэмжлэг (200,000₮ + 80,000₮/сар)"
-
-    if any(kw in text_lower for kw in ["суурь", "1-р", "нэг", "1"]):
-        return "Суурь багц (200,000₮)"
-
-    return None
-
-
 def update_user_info(sender_id: str, user_text: str) -> None:
     user_info = user_infos.get(sender_id, {})
+
+    # Messenger profile-оос нэр татна
+    if not user_info.get("name"):
+        profile = get_facebook_user_profile(sender_id)
+        if profile.get("name"):
+            user_info["name"] = profile["name"]
 
     phone = extract_phone(user_text)
     if phone:
@@ -248,6 +301,19 @@ def update_user_info(sender_id: str, user_text: str) -> None:
     fb_link = extract_facebook_link(user_text)
     if fb_link:
         user_info["facebook"] = fb_link
+
+    # Бизнесийн нэр гэж ойлгож болох богино текст
+    if (
+        not user_info.get("business_name")
+        and len(user_text) <= 50
+        and not phone
+        and not fb_link
+        and not check_operator_request(user_text)
+        and not check_order_interest(user_text)
+        and "http" not in user_text.lower()
+        and "www." not in user_text.lower()
+    ):
+        user_info["business_name"] = user_text
 
     user_infos[sender_id] = user_info
 
@@ -278,8 +344,8 @@ def get_ai_response(user_id: str, user_message: str) -> str:
     history.append({"role": "assistant", "content": reply})
     if len(history) > 20:
         history = history[-20:]
-
     user_states[user_id] = history
+
     return reply
 
 
@@ -317,9 +383,18 @@ def webhook():
                 for attachment in message["attachments"]:
                     if attachment.get("type") == "image":
                         image_url = get_image_url(attachment)
+
+                        # profile дахин шалгаж нэр дутуу байвал татна
+                        if not user_info.get("name"):
+                            profile = get_facebook_user_profile(sender_id)
+                            if profile.get("name"):
+                                user_info["name"] = profile["name"]
+                                user_infos[sender_id] = user_info
+
                         caption = (
                             f"ТӨЛБӨРИЙН БАТАЛГАА\n\n"
                             f"Нэр: {user_info.get('name', 'Тодорхойгүй')}\n"
+                            f"Бизнесийн нэр: {user_info.get('business_name', 'Тодорхойгүй')}\n"
                             f"Утас: {user_info.get('phone', 'Тодорхойгүй')}\n"
                             f"Багц: {user_info.get('package', 'Тодорхойгүй')}\n"
                             f"Facebook хуудас: {user_info.get('facebook', 'Тодорхойгүй')}\n"
@@ -331,8 +406,7 @@ def webhook():
 
                         send_message(
                             sender_id,
-                            "Төлбөрийн баталгаа хүлээн авлаа. "
-                            "Бид 24 цагийн дотор холбогдож, тохиргоог эхлүүлнэ. Баярлалаа."
+                            "Төлбөрийн баталгаа хүлээн авлаа. Бид 24 цагийн дотор холбогдож, тохиргоог эхлүүлнэ. Баярлалаа."
                         )
 
             elif "text" in message:
@@ -340,10 +414,14 @@ def webhook():
                 update_user_info(sender_id, user_text)
                 user_info = user_infos.get(sender_id, {})
 
+                # Operator request
                 if check_operator_request(user_text):
                     send_telegram_message(
                         f"ОПЕРАТОР ХҮСЭЛТ\n"
+                        f"Нэр: {user_info.get('name', 'Тодорхойгүй')}\n"
+                        f"Бизнесийн нэр: {user_info.get('business_name', 'Тодорхойгүй')}\n"
                         f"Утас: {user_info.get('phone', 'Тодорхойгүй')}\n"
+                        f"Facebook хуудас: {user_info.get('facebook', 'Тодорхойгүй')}\n"
                         f"Мессеж: {user_text}\n"
                         f"Sender ID: {sender_id}"
                     )
@@ -356,15 +434,43 @@ def webhook():
                     )
                     continue
 
+                # User sent a likely page link
+                if looks_like_url(user_text):
+                    fb_link = extract_facebook_link(user_text)
+                    if fb_link:
+                        user_info["facebook"] = fb_link
+                        user_infos[sender_id] = user_info
+                        send_message(
+                            sender_id,
+                            f"Баярлалаа. Facebook хуудасны холбоос хадгалагдлаа:\n{fb_link}\nОдоо утасны дугаараа явуулна уу."
+                        )
+                        continue
+
+                # Order interest notification
                 if check_order_interest(user_text):
                     send_telegram_message(
                         f"ШИНЭ ЗАХИАЛГЫН СОНИРХОЛ\n"
+                        f"Нэр: {user_info.get('name', 'Тодорхойгүй')}\n"
+                        f"Бизнесийн нэр: {user_info.get('business_name', 'Тодорхойгүй')}\n"
                         f"Багц: {user_info.get('package', 'Сонгоогүй')}\n"
                         f"Утас: {user_info.get('phone', 'Тодорхойгүй')}\n"
                         f"Facebook хуудас: {user_info.get('facebook', 'Тодорхойгүй')}\n"
                         f"Мессеж: {user_text}\n"
                         f"Sender ID: {sender_id}"
                     )
+
+                # Phone received → payment info in separate messages
+                phone = extract_phone(user_text)
+                if phone:
+                    user_info["phone"] = phone
+                    user_infos[sender_id] = user_info
+
+                    send_payment_messages(
+                        sender_id,
+                        phone=user_info.get("phone", ""),
+                        fb_name=user_info.get("business_name", "") or user_info.get("name", "")
+                    )
+                    continue
 
                 response = get_ai_response(sender_id, user_text)
                 send_message(sender_id, response)
