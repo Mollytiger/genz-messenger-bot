@@ -17,11 +17,12 @@ user_states = {}
 SYSTEM_PROMPT = """Чи GenZ AI Studio-ийн AI туслагч. Монгол хэлээр найрсаг, товч хариул.
 
 Чухал дүрмүүд:
-- Markdown бүү ашигла — **, ##, ---, emoji хэт олон бүү хэрэглэ
-- Товч, энгийн текстээр хариул — урт жагсаалт бүү хий
-- Хэрэглэгч латин үсгээр монгол бичвэл ойлгож монголоор хариул
+- Зөвхөн GenZ AI Studio-ийн үйлчилгээний талаар мэдээлэл өг
+- Хэрэглэгч өөр сэдвээр асуувал: "Уучлаарай, би зөвхөн AI бот автоматжуулалтын үйлчилгээний талаар мэдээлэл өгч чадна. Өөр асуулт байвал манай менежертэй холбогдоорой: +976 8869 8765" гэж хэл
+- Markdown бүү ашигла — **, ##, --- бүү хэрэглэ
+- Товч, энгийн текстээр хариул — 3-5 өгүүлбэр хангалттай
 - Emoji зөвхөн 1-2 л хэрэглэ
-- Мессеж богино байх тусам сайн — 3-5 өгүүлбэр хангалттай
+- Хэрэглэгч латин үсгээр монгол бичвэл ойлгож монголоор хариул
 
 Бидний үйлчилгээ:
 - Facebook Messenger-т AI автомат хариулт суурилуулж өгнө
@@ -32,17 +33,17 @@ SYSTEM_PROMPT = """Чи GenZ AI Studio-ийн AI туслагч. Монгол х
 
 Багцууд:
 1. Суурь багц: 200,000₮ нэг удаа
-   - Messenger AI холболт
-   - Бүтээгдэхүүн мэдээллийн тохиргоо
-   - 24/7 автомат хариулт
-   - Тест, баталгаажуулалт
+- Messenger AI холболт
+- Бүтээгдэхүүн мэдээллийн тохиргоо
+- 24/7 автомат хариулт
+- Тест, баталгаажуулалт
 
 2. Суурь + Дэмжлэг: 200,000₮ + 80,000₮/сар
-   - Суурь багцын бүх зүйл
-   - Барaa үнэ шинэчлэлт
-   - Notion холболт
-   - Асуудал гарвал 24 цагт засна
-   - Сар бүр цуцлах боломжтой
+- Суурь багцын бүх зүйл
+- Барaa үнэ шинэчлэлт
+- Notion холболт
+- Асуудал гарвал 24 цагт засна
+- Сар бүр цуцлах боломжтой
 
 Давуу талууд:
 - Токен хязгааргүй — өрсөлдөгчид 199,000₮/сар, бидэнд 80,000₮/сар
@@ -57,15 +58,12 @@ SYSTEM_PROMPT = """Чи GenZ AI Studio-ийн AI туслагч. Монгол х
 4. Төлбөрийн мэдээлэл өгч screenshot явуулахыг хүс
 
 Төлбөрийн мэдээлэл:
-- Банк: TDB (Худалдаа хөгжлийн банк)
+- Банк: TDB
 - Дансны дугаар: 590004000419013386
 - Данс эзэмшигч: Удаанжаргал Пүрэвдорж
-- Гүйлгээний утга: Таны утасны дугаар + Facebook нэр
+- Гүйлгээний утга: Утасны дугаар + Facebook нэр
 
-Төлбөрийн screenshot явуулсны дараа баталгаажуулж, 24 цагт холбогдоно гэж хэл.
-
-Хэрэглэгч оператор, хүнтэй ярих, админ, менежер гэвэл:
-OPERATOR гэсэн үгийг хариултын эхэнд бичээд дараа нь хариулаарай."""
+Төлбөрийн screenshot явуулсны дараа 24 цагт холбогдоно гэж хэл."""
 
 OPERATOR_KEYWORDS = ["оператор", "хүнтэй", "админ", "менежер", "холбогдмоор", "утсаар", "хүн", "ярих"]
 
@@ -80,7 +78,7 @@ def send_message(recipient_id, message_text):
 
 def send_telegram_message(text):
     url = f"https://api.telegram.org/bot{TELEGRAM_TOKEN}/sendMessage"
-    data = {"chat_id": TELEGRAM_CHAT_ID, "text": text, "parse_mode": "HTML"}
+    data = {"chat_id": TELEGRAM_CHAT_ID, "text": text}
     requests.post(url, json=data)
 
 def send_telegram_photo(photo_url, caption):
@@ -138,19 +136,18 @@ def webhook():
                                 image_url = get_image_url(attachment)
                                 user_info = user_states.get(f"info_{sender_id}", {})
                                 caption = (
-                                    f"🆕 ТӨЛБӨРИЙН БАТАЛГАА\n\n"
-                                    f"👤 Нэр: {user_info.get('name', 'Тодорхойгүй')}\n"
-                                    f"📱 Утас: {user_info.get('phone', 'Тодорхойгүй')}\n"
-                                    f"📦 Багц: {user_info.get('package', 'Тодорхойгүй')}\n"
-                                    f"🔗 Facebook: {user_info.get('facebook', 'Тодорхойгүй')}\n"
-                                    f"🆔 Sender ID: {sender_id}"
+                                    f"ТӨЛБӨРИЙН БАТАЛГАА\n\n"
+                                    f"Нэр: {user_info.get('name', 'Тодорхойгүй')}\n"
+                                    f"Утас: {user_info.get('phone', 'Тодорхойгүй')}\n"
+                                    f"Багц: {user_info.get('package', 'Тодорхойгүй')}\n"
+                                    f"Facebook: {user_info.get('facebook', 'Тодорхойгүй')}\n"
+                                    f"Sender ID: {sender_id}"
                                 )
                                 if image_url:
                                     send_telegram_photo(image_url, caption)
                                 send_message(sender_id,
-                                    "✅ Төлбөрийн баталгаа хүлээн авлаа!\n\n"
-                                    "Бид 24 цагт багтаан таны системийг тохируулж "
-                                    "холбогдох болно. Баярлалаа! 🙏")
+                                    "Төлбөрийн баталгаа хүлээн авлаа!\n"
+                                    "Бид 24 цагт багтаан таны системийг тохируулж холбогдох болно. Баярлалаа!")
                     elif "text" in message:
                         user_text = message["text"]
                         user_info = user_states.get(f"info_{sender_id}", {})
@@ -163,31 +160,31 @@ def webhook():
                             user_info["package"] = "Суурь багц (200,000₮)"
                         user_states[f"info_{sender_id}"] = user_info
                         if check_operator_request(user_text.lower()):
-                           send_telegram_message(
-    f"🔔 ОПЕРАТОР ХҮСЭЛТ\n"
-    f"👤 Хэрэглэгч менежертэй холбогдохыг хүсч байна!\n"
-    f"📱 Утас: {user_info.get('phone', 'Тодорхойгүй')}\n"
-    f"💬 Мессеж: {user_text}\n"
-    f"🆔 Sender ID: {sender_id}")
-send_message(sender_id,
-    "Манай менежертэй холбогдохыг хүсвэл:\n"
-    "📱 Утас: +976 8869 8765\n"
-    "Бид удахгүй холбогдох болно!")
+                            send_telegram_message(
+                                f"ОПЕРАТОР ХҮСЭЛТ\n"
+                                f"Хэрэглэгч менежертэй холбогдохыг хүсч байна!\n"
+                                f"Утас: {user_info.get('phone', 'Тодорхойгүй')}\n"
+                                f"Мессеж: {user_text}\n"
+                                f"Sender ID: {sender_id}")
+                            send_message(sender_id,
+                                "Манай менежертэй холбогдохыг хүсвэл:\n"
+                                "Утас: +976 8869 8765\n"
+                                "Бид удахгүй холбогдох болно!")
                         else:
                             if any(kw in user_text.lower() for kw in ["захиалъя", "авъя", "болох уу", "сонирхож"]):
                                 send_telegram_message(
-                                    f"🔔 ШИНЭ ЗАХИАЛГЫН СОНИРХОЛ\n\n"
-                                    f"📦 Багц: {user_info.get('package', 'Сонгоогүй')}\n"
-                                    f"📱 Утас: {user_info.get('phone', 'Тодорхойгүй')}\n"
-                                    f"🆔 Sender ID: {sender_id}")
+                                    f"ШИНЭ ЗАХИАЛГЫН СОНИРХОЛ\n"
+                                    f"Багц: {user_info.get('package', 'Сонгоогүй')}\n"
+                                    f"Утас: {user_info.get('phone', 'Тодорхойгүй')}\n"
+                                    f"Sender ID: {sender_id}")
                             response = get_ai_response(sender_id, user_text)
                             send_message(sender_id, response)
     return jsonify({"status": "ok"}), 200
 
 @app.route("/")
 def home():
-    return "GenZ AI Studio Bot is running! 🤖"
+    return "GenZ AI Studio Bot is running!"
 
 if __name__ == "__main__":
-    port = int(os.environ.get("PORT", 5000))
+    port = int(os.environ.get("PORT", 10000))
     app.run(host="0.0.0.0", port=port)
