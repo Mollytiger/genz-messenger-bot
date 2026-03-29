@@ -3,6 +3,7 @@ import anthropic
 import requests
 import os
 import re
+from datetime import datetime
 from typing import Dict, List, Any, Optional
 
 app = Flask(__name__)
@@ -19,7 +20,40 @@ EDITOR_MODEL = "claude-sonnet-4-6"
 user_states: Dict[str, List[Dict[str, str]]] = {}
 user_infos: Dict[str, Dict[str, str]] = {}
 
-SYSTEM_PROMPT = """
+PROMO_START = datetime(2026, 3, 29, 0, 0, 0)
+PROMO_END = datetime(2026, 4, 2, 23, 59, 59)
+PROMO_DISCOUNT_PERCENT = 50
+
+BASE_PACKAGE_PRICE = 200000
+SUPPORT_SETUP_PRICE = 200000
+SUPPORT_MONTHLY_PRICE = 80000
+
+
+def is_promo_active() -> bool:
+    now = datetime.now()
+    return PROMO_START <= now <= PROMO_END
+
+
+def get_discounted_price(price: int, discount_percent: int) -> int:
+    return int(price * (100 - discount_percent) / 100)
+
+
+def get_promo_text() -> str:
+    if not is_promo_active():
+        return ""
+
+    base_discounted = get_discounted_price(BASE_PACKAGE_PRICE, PROMO_DISCOUNT_PERCENT)
+    support_setup_discounted = get_discounted_price(SUPPORT_SETUP_PRICE, PROMO_DISCOUNT_PERCENT)
+
+    return (
+        f"Одоогоор 5 хоногийн онцгой {PROMO_DISCOUNT_PERCENT}% хямдрал идэвхтэй байна.\n"
+        f"Суурь багц: {BASE_PACKAGE_PRICE:,}₮ → {base_discounted:,}₮\n"
+        f"Суурь + Дэмжлэг суурилуулалт: {SUPPORT_SETUP_PRICE:,}₮ → {support_setup_discounted:,}₮\n"
+        f"Сарын дэмжлэг: {SUPPORT_MONTHLY_PRICE:,}₮ хэвээрээ."
+    ).replace(",", ",")
+
+
+SYSTEM_PROMPT = f"""
 Чи GenZ AI Studio-ийн AI туслагч.
 
 Үндсэн дүрэм:
@@ -53,6 +87,15 @@ SYSTEM_PROMPT = """
 - Notion холболт
 - Асуудал гарвал 24 цагийн дотор засна
 - Сар бүр цуцлах боломжтой
+
+Идэвхтэй урамшуулал:
+{get_promo_text() if get_promo_text() else "Одоогоор идэвхтэй хямдрал байхгүй."}
+
+Чухал:
+- Хэрэв хэрэглэгч үнэ, төлбөр, багц, урамшуулал, хямдрал, хэд болсон талаар асуувал идэвхтэй хямдрал байгаа үед заавал хэл.
+- Хямдрал идэвхтэй үед хуучин үнэ болон хямдарсан үнийг хоёуланг нь тодорхой бич.
+- 5 хоногийн 50% хямдрал гэдгийг ойлгомжтой, борлуулалт хийх өнгөөр тайлбарлаж болно.
+- Хямдрал идэвхгүй үед энгийн үндсэн үнийг хэл.
 
 Хэрэв хэрэглэгч захиалах сонирхолтой бол дараах дарааллаар асуу:
 1. Ямар багц авахыг асуу
@@ -124,9 +167,15 @@ def detect_package(text: str) -> Optional[str]:
     text_lower = text.lower()
 
     if any(kw in text_lower for kw in ["дэмжлэг", "2-р", "хоёр", "2", "demjleg"]):
+        if is_promo_active():
+            discounted = get_discounted_price(SUPPORT_SETUP_PRICE, PROMO_DISCOUNT_PERCENT)
+            return f"Суурь + Дэмжлэг ({discounted:,}₮ + 80,000₮/сар)".replace(",", ",")
         return "Суурь + Дэмжлэг (200,000₮ + 80,000₮/сар)"
 
     if any(kw in text_lower for kw in ["суурь", "1-р", "нэг", "1", "suur"]):
+        if is_promo_active():
+            discounted = get_discounted_price(BASE_PACKAGE_PRICE, PROMO_DISCOUNT_PERCENT)
+            return f"Суурь багц ({discounted:,}₮)".replace(",", ",")
         return "Суурь багц (200,000₮)"
 
     return None
@@ -208,7 +257,16 @@ def send_payment_messages(recipient_id: str, phone: str = "", business_name: str
     if not transfer_value:
         transfer_value = "Утасны дугаар + Бизнесийн нэр"
 
-    messages = [
+    promo_messages = []
+    if is_promo_active():
+        promo_messages = [
+            "🎉 Одоогоор 5 хоногийн 50% хямдрал идэвхтэй байна.",
+            f"Суурь багц: 200,000₮ → {get_discounted_price(BASE_PACKAGE_PRICE, PROMO_DISCOUNT_PERCENT):,}₮".replace(",", ","),
+            f"Суурь + Дэмжлэг суурилуулалт: 200,000₮ → {get_discounted_price(SUPPORT_SETUP_PRICE, PROMO_DISCOUNT_PERCENT):,}₮".replace(",", ","),
+            "Сарын дэмжлэгийн 80,000₮ төлбөр хэвээрээ."
+        ]
+
+    messages = promo_messages + [
         "Төлбөрийн мэдээлэл бэлэн боллоо.",
         "Банк: TDB",
         "Дансны дугаар: 590004000419013386",
