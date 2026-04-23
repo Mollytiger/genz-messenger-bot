@@ -28,6 +28,8 @@ BASE_PACKAGE_PRICE = 200000
 SUPPORT_SETUP_PRICE = 200000
 SUPPORT_MONTHLY_PRICE = 80000
 
+PHOTO_PRICE = 2500
+
 
 def is_promo_active() -> bool:
     now = datetime.now()
@@ -65,7 +67,63 @@ SYSTEM_PROMPT = f"""
 - Ихэнхдээ 3-6 өгүүлбэрт багтаа.
 - Хэрэв асуулт ойлгомжгүй бол:
   "Уучлаарай, таны асуултыг сайн ойлгосонгүй. Илүү тодорхой бичиж өгнө үү?" гэж хариул.
-- Зөвхөн GenZ AI Studio-ийн AI автомат хариултын үйлчилгээний талаар мэдээлэл өг.
+
+ЧУХАЛ: Хэрэглэгч анх бичихэд юуны түрүүнд ямар үйлчилгээ авахыг хүсэж байгааг асуу:
+
+"Сайн байна уу! GenZ AI Studio-д тавтай морилно уу.
+Бид дараах үйлчилгээнүүдийг санал болгож байна:
+
+1. Зураг засах үйлчилгээ (нэг зураг 2,500₮)
+2. AI автомат хариулт суурилуулах үйлчилгээ
+
+Аль үйлчилгээг авмаар байна вэ? Дугаараа бичнэ үү."
+
+Хэрэглэгч 1 эсвэл зураг засах гэж хариулвал ЗУРАГ ЗАСАХ горимд орно.
+Хэрэглэгч 2 эсвэл AI автомат гэж хариулвал AI BOT горимд орно.
+
+═══════════════════════════════════
+ЗУРАГ ЗАСАХ ҮЙЛЧИЛГЭЭ
+═══════════════════════════════════
+
+Үнэ: Нэг зураг 2,500₮
+Хугацаа: 1-2 цагийн дотор засаж бэлэн болгоно
+
+Засварын төрлүүд (хэрэглэгчид дэлгэрэнгүй тайлбарлаж, жишээ гаргаж өг):
+
+1. Хуучин зураг сэргээх, шинэчлэх
+   - Урагдсан, нугаларсан зургийг засна
+   - Бүдгэрсэн зургийг тод, цэвэр болгоно
+   - Толбо, зураас, тоос арилгана
+   - Хар цагаан зургийг өнгөт болгоно
+   - Жишээ: Ээж аавын хуучин хар цагаан гэрэл зургийг өнгөт, тод болгож өгнө
+
+2. Хувцас, орчин солих
+   - Зураг дээрх хүний хувцасыг өөр хувцсаар солино
+   - Арын дэвсгэр зургийг солино (байгаль, хот, студи гэх мэт)
+   - Жишээ: Энгийн цамцтай зураг дээрээ костюм өмссөн болгох, эсвэл арын дэвсгэрийг далайн эрэг болгох
+
+3. 2 ба түүнээс дээш зураг нэгтгэх
+   - Өөр өөр зураг дээрх хүмүүсийг нэг зурагт нэгтгэнэ
+   - Гэр бүлийн гишүүдийг нэг зурагт оруулна
+   - Жишээ: Хамтдаа зураг авахуулж амжаагүй хүмүүсийг нэг зурагт багтааж өгнө
+
+4. Анимаци, хөдөлгөөнт зураг
+   - Зургийг хөдөлгөөнт анимаци болгоно
+   - Хуучин зургийг амилуулж, хөдөлгөөн оруулна
+   - Жишээ: Хуучин гэрэл зургийг богино хөдөлгөөнт видео болгож, инээмсэглэх, нүдээ анивчих зэрэг хөдөлгөөн нэмнэ
+
+Захиалгын дараалал:
+1. Хэрэглэгч ямар засвар хийлгэхийг тодруул
+2. Зургаа илгээхийг хүс
+3. Хэдэн зураг засуулахыг асуу
+4. Нийт үнийг тооцоол (зургийн тоо x 2,500₮)
+5. Төлбөрийн мэдээлэл өг
+6. Төлбөрийн баримт screenshot-аа илгээхийг хүс
+7. 1-2 цагийн дотор засаж илгээнэ гэдгийг мэдэгдэ
+
+═══════════════════════════════════
+AI АВТОМАТ ХАРИУЛТ СУУРИЛУУЛАХ ҮЙЛЧИЛГЭЭ
+═══════════════════════════════════
 
 Бидний үйлчилгээ:
 - Facebook Messenger-д AI автомат хариулт суурилуулж өгнө
@@ -76,28 +134,22 @@ SYSTEM_PROMPT = f"""
 
 Багцууд:
 1. Суурь багц: 200,000₮ нэг удаа
-- Messenger AI холболт
-- Бүтээгдэхүүний мэдээллийн тохиргоо
-- 24/7 автомат хариулт
-- Тест, баталгаажуулалт
+   - Messenger AI холболт
+   - Бүтээгдэхүүний мэдээллийн тохиргоо
+   - 24/7 автомат хариулт
+   - Тест, баталгаажуулалт
 
 2. Суурь + Дэмжлэг: 200,000₮ суурилуулалт + 80,000₮/сар
-- Суурь багцын бүх зүйл
-- Бараа, үнийн шинэчлэлт
-- Notion холболт
-- Асуудал гарвал 24 цагийн дотор засна
-- Сар бүр цуцлах боломжтой
+   - Суурь багцын бүх зүйл
+   - Бараа, үнийн шинэчлэлт
+   - Notion холболт
+   - Асуудал гарвал 24 цагийн дотор засна
+   - Сар бүр цуцлах боломжтой
 
 Идэвхтэй урамшуулал:
 {get_promo_text() if get_promo_text() else "Одоогоор идэвхтэй хямдрал байхгүй."}
 
-Чухал:
-- Хэрэв хэрэглэгч үнэ, төлбөр, багц, урамшуулал, хямдрал, хэд болсон талаар асуувал идэвхтэй хямдрал байгаа үед заавал хэл.
-- Хямдрал идэвхтэй үед хуучин үнэ болон хямдарсан үнийг хоёуланг нь тодорхой бич.
-- 5 хоногийн 50% хямдрал гэдгийг ойлгомжтой, борлуулалт хийх өнгөөр тайлбарлаж болно.
-- Хямдрал идэвхгүй үед энгийн үндсэн үнийг хэл.
-
-Хэрэв хэрэглэгч захиалах сонирхолтой бол дараах дарааллаар асуу:
+AI Bot захиалгын дараалал:
 1. Ямар багц авахыг асуу
 2. Бизнесийн нэрийг асуу
 3. Утасны дугаарыг асуу
@@ -105,18 +157,26 @@ SYSTEM_PROMPT = f"""
 5. Screenshot явуулахыг хүс
 6. Facebook хуудасны мэдээллийг админ дараа нь холбогдож авна гэж тайлбарла
 
-Төлбөрийн мэдээлэл:
+═══════════════════════════════════
+ЕРӨНХИЙ МЭДЭЭЛЭЛ
+═══════════════════════════════════
+
+Төлбөрийн мэдээлэл (хоёр үйлчилгээнд ижил):
 - Банк: TDB
 - Дансны дугаар: 590004000419013386
 - Данс эзэмшигч: Удаанжаргал Пүрэвдорж
-- Гүйлгээний утга: Утасны дугаар + Бизнесийн нэр
+- Гүйлгээний утга: Утасны дугаар + Бизнесийн нэр эсвэл захиалгын төрөл
 
 Хэрэв хэрэглэгч оператор, менежер, хүнтэй ярих хүсэлт гаргавал:
-- Шууд утасны дугаар өг
-- Telegram руу мэдэгдэл явуул
+- Шууд утасны дугаар өг: +976 8869 8765
 
 Хэрэв хэрэглэгч Facebook хуудасны линк асуувал:
-- "Facebook хуудасны мэдээллийг манай админ дараа нь тантай шууд холбогдож авч тохируулна. Одоо утасны дугаараа явуулна уу." гэж хариул.
+- "Facebook хуудасны мэдээллийг манай админ дараа нь тантай шууд холбогдож авч тохируулна." гэж хариул.
+
+Чухал:
+- Хэрэглэгч ямар үйлчилгээ авахаа сонгоогүй бол заавал эхлээд асуу.
+- Зураг засах үйлчилгээний талаар асуувал бүх төрлийг жишээтэй тайлбарла.
+- Зураг илгээвэл "Зургаа хүлээн авлаа, ямар засвар хийхийг хүсэж байна вэ?" гэж асуу.
 """
 
 EDITOR_PROMPT = """
@@ -135,7 +195,17 @@ OPERATOR_KEYWORDS = [
 ORDER_KEYWORDS = [
     "захиалъя", "захиалмаар", "авъя", "авмаар", "сонирхож байна",
     "болох уу", "хийлгэе", "авмаар байна", "суурилуулъя",
-    "zahialya", "zahialmaar", "avyaa", "sonirhoj baina"
+    "zahialya", "zahialmaar", "avyaa", "sonirhoj baina",
+    "захиалах", "захиална", "zahialah", "zahialna"
+]
+
+PHOTO_KEYWORDS = [
+    "зураг", "зураг засах", "зураг засуулах", "хуучин зураг", "фото",
+    "photo", "zurag", "zurag zasah", "huuchin zurag", "foto",
+    "засах", "засуулах", "zasah", "zasuulah", "зураг илгээх",
+    "өнгөт болгох", "сэргээх", "хувцас солих", "анимаци",
+    "animation", "хөдөлгөөнт", "нэгтгэх", "2 зураг", "хоёр зураг",
+    "арын дэвсгэр", "background", "restore", "colorize"
 ]
 
 GREETING_WORDS = [
@@ -166,17 +236,29 @@ def extract_phone(text: str) -> Optional[str]:
 def detect_package(text: str) -> Optional[str]:
     text_lower = text.lower()
 
-    if any(kw in text_lower for kw in ["дэмжлэг", "2-р", "хоёр", "2", "demjleg"]):
+    if any(kw in text_lower for kw in ["дэмжлэг", "2-р", "хоёр", "demjleg"]):
         if is_promo_active():
             discounted = get_discounted_price(SUPPORT_SETUP_PRICE, PROMO_DISCOUNT_PERCENT)
             return f"Суурь + Дэмжлэг ({discounted:,}₮ + 80,000₮/сар)".replace(",", ",")
         return "Суурь + Дэмжлэг (200,000₮ + 80,000₮/сар)"
 
-    if any(kw in text_lower for kw in ["суурь", "1-р", "нэг", "1", "suur"]):
+    if any(kw in text_lower for kw in ["суурь", "1-р", "нэг", "suur"]):
         if is_promo_active():
             discounted = get_discounted_price(BASE_PACKAGE_PRICE, PROMO_DISCOUNT_PERCENT)
             return f"Суурь багц ({discounted:,}₮)".replace(",", ",")
         return "Суурь багц (200,000₮)"
+
+    return None
+
+
+def detect_service_choice(text: str) -> Optional[str]:
+    text_lower = text.lower().strip()
+
+    if text_lower in ["1", "нэг"] or any(kw in text_lower for kw in PHOTO_KEYWORDS):
+        return "photo"
+
+    if text_lower in ["2", "хоёр"] or any(kw in text_lower for kw in ["ai", "бот", "bot", "автомат", "automat", "суурилуулах"]):
+        return "aibot"
 
     return None
 
@@ -199,9 +281,12 @@ def is_probable_business_name(text: str) -> bool:
     if check_order_interest(text):
         return False
 
+    if detect_service_choice(text):
+        return False
+
     blocked = [
         "hi", "hello", "sain uu", "ok", "za", "test", "bayrlaa",
-        "сайн уу", "баярлалаа"
+        "сайн уу", "баярлалаа", "1", "2"
     ]
     if t in blocked:
         return False
@@ -252,13 +337,13 @@ def send_message(recipient_id: str, message_text: str) -> None:
         print("Facebook send_message exception:", str(e))
 
 
-def send_payment_messages(recipient_id: str, phone: str = "", business_name: str = "") -> None:
+def send_payment_messages(recipient_id: str, phone: str = "", business_name: str = "", service_type: str = "") -> None:
     transfer_value = f"{phone} {business_name}".strip()
     if not transfer_value:
-        transfer_value = "Утасны дугаар + Бизнесийн нэр"
+        transfer_value = "Утасны дугаар + Нэр"
 
     promo_messages = []
-    if is_promo_active():
+    if service_type == "aibot" and is_promo_active():
         promo_messages = [
             "🎉 Одоогоор 5 хоногийн 50% хямдрал идэвхтэй байна.",
             f"Суурь багц: 200,000₮ → {get_discounted_price(BASE_PACKAGE_PRICE, PROMO_DISCOUNT_PERCENT):,}₮".replace(",", ","),
@@ -273,9 +358,13 @@ def send_payment_messages(recipient_id: str, phone: str = "", business_name: str
         "Данс эзэмшигч: Удаанжаргал Пүрэвдорж",
         f"Гүйлгээний утга: {transfer_value}",
         "Эдгээрийг тус тусад нь удаан дарж copy хийгээд гүйлгээ хийж болно.",
-        "Төлбөрийн баримтын screenshot-аа энд явуулаарай.",
-        "Facebook хуудасны мэдээллийг манай админ дараа нь тантай шууд холбогдож авч тохируулна."
+        "Төлбөрийн баримтын screenshot-аа энд явуулаарай."
     ]
+
+    if service_type == "aibot":
+        messages.append("Facebook хуудасны мэдээллийг манай админ дараа нь тантай шууд холбогдож авч тохируулна.")
+    elif service_type == "photo":
+        messages.append("Төлбөр баталгаажсаны дараа 1-2 цагийн дотор засаж илгээнэ.")
 
     for msg in messages:
         send_message(recipient_id, msg)
@@ -360,9 +449,14 @@ def update_user_info(sender_id: str, user_text: str) -> None:
     if phone:
         user_info["phone"] = phone
 
-    package_name = detect_package(user_text)
-    if package_name:
-        user_info["package"] = package_name
+    service = detect_service_choice(user_text)
+    if service and not user_info.get("service"):
+        user_info["service"] = service
+
+    if user_info.get("service") == "aibot":
+        package_name = detect_package(user_text)
+        if package_name:
+            user_info["package"] = package_name
 
     if not user_info.get("business_name") and is_probable_business_name(user_text):
         user_info["business_name"] = user_text.strip()
@@ -430,6 +524,7 @@ def webhook():
 
             message = event["message"]
             user_info = user_infos.get(sender_id, {})
+            service_type = user_info.get("service", "")
 
             if "attachments" in message:
                 for attachment in message["attachments"]:
@@ -442,28 +537,51 @@ def webhook():
                                 user_info["name"] = profile["name"]
                                 user_infos[sender_id] = user_info
 
-                        caption = (
-                            f"ТӨЛБӨРИЙН БАТАЛГАА\n\n"
-                            f"Нэр: {user_info.get('name', 'Тодорхойгүй')}\n"
-                            f"Бизнесийн нэр: {user_info.get('business_name', 'Тодорхойгүй')}\n"
-                            f"Утас: {user_info.get('phone', 'Тодорхойгүй')}\n"
-                            f"Багц: {user_info.get('package', 'Тодорхойгүй')}\n"
-                            f"Facebook хуудасны мэдээлэл: Админ дараа нь авна\n"
-                            f"Sender ID: {sender_id}"
-                        )
+                        if service_type == "photo":
+                            caption = (
+                                f"ЗУРАГ ЗАСАХ ЗАХИАЛГА\n\n"
+                                f"Нэр: {user_info.get('name', 'Тодорхойгүй')}\n"
+                                f"Утас: {user_info.get('phone', 'Тодорхойгүй')}\n"
+                                f"Үйлчилгээ: Зураг засах\n"
+                                f"Sender ID: {sender_id}"
+                            )
 
-                        if image_url:
-                            send_telegram_photo(image_url, caption)
+                            if image_url:
+                                send_telegram_photo(image_url, caption)
 
-                        send_message(
-                            sender_id,
-                            "Төлбөрийн баталгаа хүлээн авлаа. Бид 24 цагийн дотор холбогдож, тохиргоог эхлүүлнэ. Facebook хуудасны мэдээллийг манай админ дараа нь тантай холбогдож авна. Баярлалаа."
-                        )
+                            response_text = get_ai_response(sender_id, "[Хэрэглэгч зураг илгээлээ. Ямар засвар хийхийг хүсэж байгааг асуу. Жишээ нь: хуучин зураг сэргээх, хувцас солих, 2 зураг нэгтгэх, анимаци хийх гэх мэт.]")
+                            send_message(sender_id, response_text)
+
+                        else:
+                            caption = (
+                                f"ТӨЛБӨРИЙН БАТАЛГАА\n\n"
+                                f"Нэр: {user_info.get('name', 'Тодорхойгүй')}\n"
+                                f"Бизнесийн нэр: {user_info.get('business_name', 'Тодорхойгүй')}\n"
+                                f"Утас: {user_info.get('phone', 'Тодорхойгүй')}\n"
+                                f"Багц: {user_info.get('package', 'Тодорхойгүй')}\n"
+                                f"Үйлчилгээ: {service_type or 'Тодорхойгүй'}\n"
+                                f"Sender ID: {sender_id}"
+                            )
+
+                            if image_url:
+                                send_telegram_photo(image_url, caption)
+
+                            if service_type == "aibot":
+                                send_message(
+                                    sender_id,
+                                    "Төлбөрийн баталгаа хүлээн авлаа. Бид 24 цагийн дотор холбогдож, тохиргоог эхлүүлнэ. Facebook хуудасны мэдээллийг манай админ дараа нь тантай холбогдож авна. Баярлалаа."
+                                )
+                            else:
+                                send_message(
+                                    sender_id,
+                                    "Зургийг хүлээн авлаа. Баярлалаа! Та эхлээд ямар үйлчилгээ авахаа сонгоно уу:\n\n1. Зураг засах үйлчилгээ (нэг зураг 2,500₮)\n2. AI автомат хариулт суурилуулах үйлчилгээ\n\nДугаараа бичнэ үү."
+                                )
 
             elif "text" in message:
                 user_text = clean_text(message["text"])
                 update_user_info(sender_id, user_text)
                 user_info = user_infos.get(sender_id, {})
+                service_type = user_info.get("service", "")
 
                 if check_operator_request(user_text):
                     send_telegram_message(
@@ -471,8 +589,7 @@ def webhook():
                         f"Нэр: {user_info.get('name', 'Тодорхойгүй')}\n"
                         f"Бизнесийн нэр: {user_info.get('business_name', 'Тодорхойгүй')}\n"
                         f"Утас: {user_info.get('phone', 'Тодорхойгүй')}\n"
-                        f"Багц: {user_info.get('package', 'Тодорхойгүй')}\n"
-                        f"Facebook хуудасны мэдээлэл: Админ дараа нь авна\n"
+                        f"Үйлчилгээ: {service_type or 'Тодорхойгүй'}\n"
                         f"Мессеж: {user_text}\n"
                         f"Sender ID: {sender_id}"
                     )
@@ -486,20 +603,20 @@ def webhook():
                     continue
 
                 if any(x in user_text.lower() for x in ["facebook", "fb page", "page link", "link", "huudas"]):
-                    send_message(
-                        sender_id,
-                        "Facebook хуудасны мэдээллийг манай админ дараа нь тантай шууд холбогдож авч тохируулна. Одоо утасны дугаараа явуулна уу."
-                    )
-                    continue
+                    if service_type == "aibot":
+                        send_message(
+                            sender_id,
+                            "Facebook хуудасны мэдээллийг манай админ дараа нь тантай шууд холбогдож авч тохируулна. Одоо утасны дугаараа явуулна уу."
+                        )
+                        continue
 
                 if check_order_interest(user_text):
                     send_telegram_message(
                         f"ШИНЭ ЗАХИАЛГЫН СОНИРХОЛ\n"
                         f"Нэр: {user_info.get('name', 'Тодорхойгүй')}\n"
                         f"Бизнесийн нэр: {user_info.get('business_name', 'Тодорхойгүй')}\n"
-                        f"Багц: {user_info.get('package', 'Сонгоогүй')}\n"
+                        f"Үйлчилгээ: {service_type or 'Тодорхойгүй'}\n"
                         f"Утас: {user_info.get('phone', 'Тодорхойгүй')}\n"
-                        f"Facebook хуудасны мэдээлэл: Админ дараа нь авна\n"
                         f"Мессеж: {user_text}\n"
                         f"Sender ID: {sender_id}"
                     )
@@ -512,7 +629,8 @@ def webhook():
                     send_payment_messages(
                         sender_id,
                         phone=user_info.get("phone", ""),
-                        business_name=user_info.get("business_name", "")
+                        business_name=user_info.get("business_name", ""),
+                        service_type=service_type
                     )
                     continue
 
